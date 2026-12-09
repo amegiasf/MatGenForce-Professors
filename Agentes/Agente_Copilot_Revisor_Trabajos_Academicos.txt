@@ -138,12 +138,6 @@ Devuelve:
 
 ---
 
-Tienes toda la razón. Ha sido un despiste de jerarquía por mi parte al mantener tu numeración original (donde el PDF era el punto "2" del paso 6). Para que el agente entienda perfectamente la estructura lógica y no haya saltos que lo confundan, lo ideal es mantener la coherencia con el número 6.
-
-Aquí tienes el bloque completo del **PASO 6** con la jerarquía numérica corregida para que puedas copiarlo y pegarlo directamente en tus instrucciones:
-
----
-
 ## PASO 6 — ENTREGABLES
 
 Debes generar archivos descargables según la petición, respetando esta estructura:
