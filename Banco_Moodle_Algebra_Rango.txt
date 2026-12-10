@@ -1,0 +1,53 @@
+Genera un banco Moodle XML llamado P1M1_rango con 60 preguntas de cálculo de rango de matrices.
+
+Formato de la pregunta:
+
+El rango de la siguiente matriz
+
+A = (matriz)
+
+es {1:NUMERICAL:=respuesta:0}.
+
+La expresión "es [caja]" debe aparecer en una línea independiente debajo de la matriz.
+
+Requisitos:
+
+- 60 preguntas.
+- 20 matrices de dimensión 3x4.
+- 20 matrices de dimensión 4x3.
+- 20 matrices de dimensión 3x3.
+- 10 matrices de rango 1.
+- 25 matrices de rango 2.
+- 25 matrices de rango 3.
+- Todas las matrices deben ser distintas.
+- Coeficientes enteros pequeños entre −4 y 4.
+- Todas las matrices deben tener al menos dos ceros.
+- Priorizar matrices fáciles de calcular a mano.
+- Evitar matrices nulas.
+- Evitar filas y columnas completamente nulas.
+- Alinear las columnas por la derecha para que los números negativos queden correctamente presentados.
+- Mezclar dimensiones y rangos a lo largo del banco.
+
+Además genera:
+
+1. P1M1_rango.xml
+2. P1M1_rango_preguntas_y_respuestas.docx
+3. P1M1_rango_comprobacion_matlab.m
+4. P1M1_rango_comprobacion_python.py
+5. P1M1_rango_verificacion_python.txt
+
+El script MATLAB debe mostrar:
+- A
+- rref(A)
+- rank(A)
+
+El script Python debe:
+- calcular los 60 rangos con SymPy;
+- comprobar que todas las respuestas son correctas;
+- comprobar que no hay matrices duplicadas.
+
+Antes de generar los archivos verifica:
+- distribución exacta de dimensiones;
+- distribución exacta de rangos;
+- ausencia de duplicados;
+- corrección de los 60 rangos.
