@@ -1,53 +1,196 @@
-Genera un banco Moodle XML llamado P1M1_rango con 60 preguntas de cálculo de rango de matrices.
+[OBJETIVO]
 
-Formato de la pregunta:
+Generar un banco de preguntas Moodle XML llamado P1M1_rango sobre cálculo del rango de matrices, junto con su documentación y scripts de verificación.
 
-El rango de la siguiente matriz
+Archivos obligatorios a entregar:
+1. P1M1_rango.xml (fuente única de verdad; banco importable en Moodle)
+2. P1M1_rango_preguntas_y_respuestas.docx (guía docente con enunciados, soluciones y verificaciones)
+3. P1M1_rango_comprobacion_matlab.m (script ejecutable en MATLAB)
+4. P1M1_rango_comprobacion_python.py (script de auditoría con SymPy y validador Moodle)
+5. P1M1_rango_verificacion_python.txt (informe final de validación y trazabilidad)
 
-A = (matriz)
+────────────────────────────────────
 
-es {1:NUMERICAL:=respuesta:0}.
+[FUENTE ÚNICA DE VERDAD]
 
-La expresión "es [caja]" debe aparecer en una línea independiente debajo de la matriz.
+Una vez validado el conjunto en memoria (Fase 1) y escrito el fichero `P1M1_rango.xml`, este XML actúa como la fuente única de verdad del banco:
+- El documento Word (`.docx`), el script MATLAB (`.m`) y el informe final (`.txt`) deben coincidir 1 a 1 con las 60 matrices, el orden, los identificadores (`name`/`idnumber`) y las respuestas almacenadas en `P1M1_rango.xml`.
+- El script Python (`P1M1_rango_comprobacion_python.py`) debe leer directamente `P1M1_rango.xml` para recalcular los rangos con SymPy y contrastar que `.docx` y `.m` reproducen fielmente el contenido del XML sin discrepancias.
 
-Requisitos:
+────────────────────────────────────
 
-- 60 preguntas.
-- 20 matrices de dimensión 3x4.
-- 20 matrices de dimensión 4x3.
-- 20 matrices de dimensión 3x3.
-- 10 matrices de rango 1.
-- 25 matrices de rango 2.
-- 25 matrices de rango 3.
-- Todas las matrices deben ser distintas.
-- Coeficientes enteros pequeños entre −4 y 4.
-- Todas las matrices deben tener al menos dos ceros.
-- Priorizar matrices fáciles de calcular a mano.
-- Evitar matrices nulas.
-- Evitar filas y columnas completamente nulas.
-- Alinear las columnas por la derecha para que los números negativos queden correctamente presentados.
-- Mezclar dimensiones y rangos a lo largo del banco.
+[FORMATO DE LA PREGUNTA EN MOODLE]
 
-Además genera:
+- Tipo de pregunta XML: <question type="cloze">.
+- Codificación: UTF-8 sin BOM ni caracteres de control ilegales, encabezado `<?xml version="1.0" encoding="UTF-8"?>` y raíz `<quiz>`.
+- Categoría Moodle (bloque inicial `<question type="category">`):
+  `$course$/top/P1M1_rango`
+  (solo sustituir la ruta si el usuario indica explícitamente otra jerarquía).
+- Metadatos obligatorios en las 60 preguntas:
+  * `<name><text>P1M1_rango_XX</text></name>` (XX de 01 a 60, único, <= 255 caracteres).
+  * `<idnumber>P1M1_rango_XX</idnumber>` (único, sin espacios, <= 100 caracteres).
+  * `<questiontext format="html"><text><![CDATA[...]]></text></questiontext>` (obligatorio usar CDATA; nunca HTML sin escapar ni doble escape como `&lt;p&gt;`).
+  * `<defaultgrade>1</defaultgrade>`, `<penalty>0.3333333</penalty>` (o `0`) y `<hidden>0</hidden>`.
+- Sintaxis matemática y Cloze:
+  * MathJax con `\begin{pmatrix}...\end{pmatrix}`, libre de patrones `{...:` que interfieran con Cloze.
+  * Guion ASCII (`-`); prohibido el signo menos Unicode "−".
+  * Caja numérica con tolerancia estricta 0: `{1:NUMERICAL:=RESPUESTA:0}`.
 
-1. P1M1_rango.xml
-2. P1M1_rango_preguntas_y_respuestas.docx
-3. P1M1_rango_comprobacion_matlab.m
-4. P1M1_rango_comprobacion_python.py
-5. P1M1_rango_verificacion_python.txt
+Estructura obligatoria del enunciado (exactamente 3 párrafos `<p>` independientes):
+  <p>El rango de la siguiente matriz</p>
+  <p>\[ A = \begin{pmatrix} ... \end{pmatrix} \]</p>
+  <p>es {1:NUMERICAL:=RESPUESTA:0}.</p>
 
-El script MATLAB debe mostrar:
-- A
-- rref(A)
-- rank(A)
+Regla obligatoria de disposición:
+La expresión `es {1:NUMERICAL:=RESPUESTA:0}.` debe aparecer SIEMPRE en un párrafo independiente inmediatamente debajo de la matriz; nunca en la misma línea ni dentro del bloque matemático.
 
-El script Python debe:
-- calcular los 60 rangos con SymPy;
-- comprobar que todas las respuestas son correctas;
-- comprobar que no hay matrices duplicadas.
+────────────────────────────────────
 
-Antes de generar los archivos verifica:
-- distribución exacta de dimensiones;
-- distribución exacta de rangos;
-- ausencia de duplicados;
-- corrección de los 60 rangos.
+[DISTRIBUCIÓN EXACTA Y EQUILIBRIO DE ORDEN]
+
+Total: 60 preguntas, respetando exactamente la siguiente tabla cruzada:
+
+Dimensión | Rango 1 | Rango 2 | Rango 3 | Total
+----------|---------|---------|---------|------
+3x4       |    4    |    8    |    8    |  20
+4x3       |    3    |    8    |    9    |  20
+3x3       |    3    |    9    |    8    |  20
+----------|---------|---------|---------|------
+Total     |   10    |   25    |   25    |  60
+
+Equilibrio de orden:
+- Mezclar las preguntas a lo largo de todo el banco (evitar concentrar las de rango 1 en un único tramo).
+- No permitir más de 2 preguntas consecutivas con el mismo rango ni más de 2 consecutivas con la misma dimensión.
+
+────────────────────────────────────
+
+[REGLAS DE GENERACIÓN DE MATRICES Y RIGOR PEDAGÓGICO]
+
+Reglas generales:
+- Coeficientes enteros exclusivamente en [-4, 4].
+- Matrices resolubles a mano en 1 o 2 pasos (favorecer coeficientes pequeños y presencia de ceros).
+- Prohibido en todo el banco: matrices nulas, identidad, escalares y diagonales puras.
+
+Reglas por rango:
+- Rango 1 (rank(A) = 1):
+  * Al menos 2 filas no nulas y al menos 2 columnas no nulas.
+  * Se admite como máximo una fila nula o una columna nula (nunca ambas a la vez).
+  * Todas las filas no nulas deben ser múltiplos evidentes de una misma fila (o análogo por columnas) para que el rango se justifique por proporcionalidad.
+
+- Rango 2 (rank(A) = 2):
+  * Prohibidas filas nulas y columnas nulas.
+  * Favorecer dependencias lineales sencillas (p. ej., F3 = F1 + F2, F3 = F1 - F2, F2 = 2*F1 o análogo por columnas) y 1 o 2 pasos de Gauss.
+  * Evitar menores complicados y cálculos largos.
+
+- Rango 3 (rank(A) = 3):
+  * Prohibidas filas nulas y columnas nulas.
+  * Prohibidas matrices en forma escalonada reducida (`rref`), matrices diagonales/identidad/escalares y matrices 3x3 triangulares puras (superiores o inferiores) triviales con menos de 2 entradas no nulas fuera de la diagonal.
+  * Permitidas con moderación (preferentemente <= 25 % de las 25 preguntas de rango 3): matrices triangulares no triviales (superiores o inferiores con al menos 2 entradas no nulas fuera de la diagonal, o rectangulares 3x4 / 4x3 con fila/columna adicional no trivial) y matrices escalonadas no reducidas que obliguen a identificar pivotes o validar un menor 3x3 no nulo.
+  * Preferentes: matrices casi triangulares, triangulares con filas/columnas permutadas o matrices dispersas con un menor 3x3 fácil de calcular o triangulables en 1 o 2 operaciones elementales.
+
+Objetivo pedagógico común (especialmente en rangos 2 y 3):
+Cada ejercicio debe exigir al menos una acción matemática (identificar proporcionalidad o combinación lineal, aplicar 1–2 operaciones elementales, verificar pivotes independientes o evaluar un menor adecuado), evitando preguntas resueltas por lectura trivial de una diagonal aislada.
+
+────────────────────────────────────
+
+[CONTROL DE DUPLICADOS Y SEPARACIÓN]
+
+Reglas estrictas (error bloqueante si cualquier par de matrices A y B las incumple):
+1. No pueden ser exactamente iguales (A == B).
+2. No pueden cumplir B = k*A para ningún escalar k != 0.
+3. No pueden ser equivalentes mediante permutaciones de filas y/o columnas, cambios de signo en filas y/o columnas, ni mediante cualquier combinación simultánea de permutaciones y cambios de signo.
+4. Si tienen la misma dimensión, deben tener distancia de Hamming >= 2.
+5. Si tienen la misma dimensión, el mismo rango y distancia de Hamming == 2, NO pueden compartir el mismo patrón de ceros (posiciones de entradas nulas idénticas).
+
+Criterio preferente y avisos:
+- Favorecer distancia de Hamming >= 3 entre matrices de igual dimensión.
+- Se admite distancia de Hamming == 2 cuando cambia el rango, o cuando (a igual dimensión y rango) cambia el patrón de ceros y la estructura de dependencia; en este último caso se registra como aviso informativo en el informe.
+
+────────────────────────────────────
+
+[DOCUMENTO WORD (.docx)]
+
+Presentación:
+- Fuente monoespaciada (Consolas o Courier New, 10–11 pt) para `A` y `rref(A)`.
+- Alineación numérica:
+  * Para la matriz `A`: ancho fijo de 3 caracteres alineados a la derecha (`"%3d"`).
+  * Para `rref(A)`: ancho fijo por columna ajustado a la cadena más larga de esa columna (mínimo 3 caracteres) y alineado a la derecha, para acomodar fracciones exactas (p. ej., `-5/12`) sin desalinear columnas.
+- Respetar la disposición en tres líneas independientes: enunciado, matriz y `es [caja].` debajo de la matriz.
+- Activar control de paginación (`cantSplit` / mantener líneas juntas) para que ninguna pregunta ni matriz se parta entre páginas.
+
+Contenido obligatorio por pregunta (01 a 60, derivado de `P1M1_rango.xml`):
+- Identificador (`P1M1_rango_XX`), dimensión y justificación breve (1 línea).
+- Enunciado, matriz y línea independiente `es [caja].`.
+- Respuesta correcta (rango y caja Moodle).
+- Código reproducible de comprobación MATLAB.
+- Verificación ejecutada en Python/SymPy: `rank(A)`, columnas pivote y `rref(A)`.
+
+────────────────────────────────────
+
+[SCRIPT MATLAB (.m)]
+
+- Compatibilidad obligatoria con MATLAB (deseable con Octave).
+- Derivado 1 a 1 de las matrices y respuestas de `P1M1_rango.xml`.
+- Iniciar con `format rat;`.
+- Para cada pregunta (01 a 60): mostrar identificador, `A`, `rref(A)`, `rank(A)` y comprobar con `assert(rank(A) == respuesta, 'Error en P1M1_rango_XX');`.
+- Finalizar confirmando que las 60 aserciones han sido superadas.
+- Si MATLAB no está disponible en el entorno, generar y validar sintácticamente el script sin afirmar que se haya ejecutado en MATLAB.
+
+────────────────────────────────────
+
+[SCRIPT PYTHON (.py) Y VALIDACIÓN DE IMPORTACIÓN MOODLE]
+
+Usar SymPy y `xml.etree.ElementTree`. Debe tomar `P1M1_rango.xml` como fuente única de verdad y auditar automáticamente:
+1. Datos y matemáticas desde el XML: extraer las 60 matrices y respuestas de `P1M1_rango.xml`; comprobar `A.rank() == len(pivots) == respuesta_XML`, coeficientes enteros en [-4, 4], tabla cruzada exacta, reglas estructurales por rango (incluyendo la regla suavizada de rango 3) y equilibrio de orden (rachas <= 2).
+2. Duplicados y separación: comprobar las 5 reglas estrictas (duplicado exacto, múltiplo escalar, equivalencia combinada por permutaciones y/o signos, Hamming < 2, y Hamming == 2 con igual dimensión, rango y patrón de ceros) y emitir aviso informativo si existe Hamming == 2 válido con igual dimensión y rango.
+3. Importación Moodle: UTF-8 sin BOM ni caracteres de control ilegales, declaración XML, raíz `<quiz>`, categoría válida, 60 preguntas `type="cloze"`, nombres e `idnumber` únicos y dentro de límites, bloques CDATA íntegros sin doble escape, `<defaultgrade>1</defaultgrade>`, `<penalty>` (`0.3333333` o `0`) y `<hidden>0</hidden>`, sintaxis Cloze estricta, MathJax sin `{...:`, ausencia de signo menos Unicode y disposición exacta en 3 bloques `<p>` con `es {1:NUMERICAL:=RESPUESTA:0}.` en línea independiente.
+4. Coherencia cruzada contra el XML: verificar que las 60 matrices, IDs y respuestas en `P1M1_rango_comprobacion_matlab.m` y `P1M1_rango_preguntas_y_respuestas.docx` coinciden exactamente con `P1M1_rango.xml`, además de validar la sintaxis de `.m` y la estructura/alineación OOXML del `.docx`.
+
+────────────────────────────────────
+
+[DEFINICIÓN DE ERROR BLOQUEANTE VS. AVISO INFORMATIVO]
+
+Error bloqueante (impide aceptar el banco y obliga a corregir, regenerar y repetir toda la Fase 2):
+- Falta cualquiera de los 5 archivos obligatorios.
+- Cualquier discrepancia entre `P1M1_rango.xml` (fuente de verdad) y `.docx`, `.m` o `.txt` en matrices, orden, identificadores o respuestas.
+- Cualquier fallo matemático (`rank(A) != respuesta_XML`, `rank(A) != len(pivots)`, coeficientes fuera de [-4, 4]).
+- Desviación en el total (60) o en cualquier celda de la tabla cruzada dimensiones x rangos.
+- Incumplimiento de reglas estructurales obligatorias (nulas/identidad/escalares/diagonales puras; filas o columnas nulas prohibidas; rango 1 con < 2 filas o < 2 columnas no nulas; rango 3 en forma `rref` o 3x3 triangular pura con < 2 entradas no nulas fuera de la diagonal).
+- Racha > 2 de preguntas consecutivas de igual rango o igual dimensión.
+- Cualquier infracción de las 5 reglas estrictas de duplicados y separación.
+- Cualquier fallo en los requisitos de importación Moodle (UTF-8/BOM, XML, categoría, Cloze, CDATA, metadatos, MathJax, signo menos Unicode o disposición en 3 `<p>` con `es [caja].` independiente).
+- Error sintáctico o de aserciones en `.m`, o defecto estructural/visual en `.docx` (cortes de matriz entre páginas, desbordamientos, solapamientos, falta de alineación monoespaciada o `es [caja].` fuera de línea independiente).
+
+Aviso informativo (se documenta en el informe final sin bloquear la aceptación):
+- Par de matrices de igual dimensión y mismo rango con distancia de Hamming == 2 cuyo patrón de ceros sea distinto.
+- Proporción de matrices triangulares no triviales / escalonadas no reducidas en rango 3 superior al 25 % preferente, siempre que todas cumplan las reglas obligatorias.
+- Ausencia de binario MATLAB o de motor externo de renderizado Word (LibreOffice/Word) en el entorno de ejecución, siempre que pasen sin errores la validación sintáctica/cruzada del `.m` y la auditoría estructural OOXML del `.docx`, dejando constancia explícita de la limitación en el informe.
+
+────────────────────────────────────
+
+[FLUJO DE VALIDACIÓN EN DOS FASES]
+
+FASE 1 (en memoria con Python/SymPy):
+Validar los 60 rangos, tabla cruzada, reglas estructurales, duplicados y equilibrio de orden. No escribir archivos definitivos hasta obtener 0 errores bloqueantes.
+
+FASE 2 (post-generación):
+1. Escribir primero `P1M1_rango.xml` (fuente única de verdad) y derivar a partir de él `.docx`, `.m` y `.py`.
+2. Ejecutar `P1M1_rango_comprobacion_python.py` sobre `P1M1_rango.xml` y los archivos generados, produciendo `P1M1_rango_verificacion_python.txt`.
+3. Validar `P1M1_rango_preguntas_y_respuestas.docx`: si el entorno dispone de LibreOffice/Word, renderizar a PDF/imágenes e inspeccionar visualmente (0 cortes de matriz, 0 solapamientos/desbordamientos, alineación de negativos y `es [caja].` en línea independiente); si no dispone de motor de renderizado, ejecutar auditoría estructural OOXML completa y registrar el aviso informativo correspondiente.
+4. Si existe cualquier error bloqueante, corregir el origen, regenerar los archivos y repetir la Fase 2 completa.
+
+────────────────────────────────────
+
+[INFORME FINAL (P1M1_rango_verificacion_python.txt) Y CIERRE]
+
+Incluir:
+1. Resumen estadístico: total de preguntas, tabla cruzada obtenida, duplicados exactos y equivalentes, distancia de Hamming mínima (y detalle de pares con Hamming == 2 si existen), mínimo/máximo/media de ceros, conteo de estructuras triangulares/escalonadas en rango 3, resultado detallado de cada comprobación (SymPy, Moodle XML, coherencia cruzada con XML, Word, MATLAB) y listado separado de errores bloqueantes y avisos informativos.
+2. Tabla de trazabilidad (P1M1_rango_01 a P1M1_rango_60):
+   ID | Dimensión | Rango | Ceros | Python/SymPy | Moodle XML | MATLAB
+   Valores permitidos en columnas de estado:
+   - Python/SymPy y Moodle XML: `OK` | `ERROR`
+   - MATLAB: `EJECUTADO_OK` | `SINTAXIS_OK` | `ERROR`
+3. Cierre obligatorio:
+   - ÚNICAMENTE si la Fase 1 y la Fase 2 finalizan con 0 errores bloqueantes, terminar exactamente con:
+     "Todas las preguntas han sido verificadas correctamente con Python/SymPy."
+   - En cualquier otro caso, enumerar explícitamente las comprobaciones fallidas.
